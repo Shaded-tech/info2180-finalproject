@@ -30,3 +30,48 @@ function initNewUserForm() {
 }
 
 initNewUserForm();
+
+async function initUsersList() {
+    const table = document.getElementById('users-table');
+    const messageBox = document.getElementById('message');
+    if (!table) return;
+
+    const tbody = table.querySelector('tbody');
+
+    try {
+        const res = await fetch('api/list_users.php');
+        const data = await res.json();
+
+        if (!data.success) {
+            messageBox.style.color = 'red';
+            messageBox.textContent = data.errors.join(' ');
+            return;
+        }
+
+        tbody.innerHTML = ''; // clear old rows
+
+        data.users.forEach((user) => {
+            const row = document.createElement('tr');
+            const cells = [
+                user.firstname + ' ' + user.lastname,
+                user.email,
+                user.role,
+                user.created_at,
+            ];
+
+            cells.forEach((text) => {
+                const td = document.createElement('td');
+                td.textContent = text;   // plain text, so stored data can't run as HTML
+                row.appendChild(td);
+            });
+
+            tbody.appendChild(row);
+        });
+    } catch (err) {
+        console.error(err);
+        messageBox.style.color = 'red';
+        messageBox.textContent = 'Could not load users. Please try again.';
+    }
+}
+
+initUsersList();
