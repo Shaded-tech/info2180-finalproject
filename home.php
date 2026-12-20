@@ -31,5 +31,6 @@ if (!isset($_SESSION['user_id'])) {
     </div>
 
     <script src="js/app.js"></script>
+    <script src="js/contact_details.js"></script>
 </body>
 </html>
