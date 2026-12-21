@@ -1,6 +1,6 @@
 <?php
 session_start();
-require 'db.php';
+require_once __DIR__ . '/../config/db.php';
 header('Content-Type: application/json');
 
 $email = trim($_POST['email'] ?? '');

@@ -2,7 +2,7 @@ document.getElementById('login-form').addEventListener('submit', function (e) {
     e.preventDefault();
     const message = document.getElementById('message');
 
-    fetch('login.php', { method: 'POST', body: new FormData(this) })
+    fetch('api/login.php', { method: 'POST', body: new FormData(this) })
         .then(res => res.json())
         .then(data => {
             if (data.success) {
