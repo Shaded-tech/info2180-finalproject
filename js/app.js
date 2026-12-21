@@ -8,6 +8,9 @@ function loadPage(url) {
         })
         .then(html => {
             content.innerHTML = html;
+            if (typeof initUsersList === 'function') {
+                initUsersList();
+            }
         })
         .catch(() => {
             content.innerHTML = '<p class="error">Unable to load this page.</p>';
