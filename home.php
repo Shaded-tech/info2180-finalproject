@@ -20,7 +20,7 @@ if (!isset($_SESSION['user_id'])) {
         <nav class="sidebar">
             <a href="dashboard.php" class="load">Home</a>
             <a href="new_contact.php" class="load">New Contact</a>
-            <?php if ($_SESSION['role'] === 'Admin'): ?>
+            <?php if (($_SESSION['role'] ?? '') === 'Admin'): ?>
                 <a href="users.php" class="load">Users</a>
             <?php endif; ?>
             <hr>
@@ -32,5 +32,6 @@ if (!isset($_SESSION['user_id'])) {
 
     <script src="js/app.js"></script>
     <script src="js/contact_details.js"></script>
+    <script src="js/users.js"></script>
 </body>
 </html>
