@@ -10,10 +10,15 @@ if (($_SESSION['role'] ?? '') !== 'Admin') {
     exit;
 }
 
-$stmt = $pdo->query(
-    'SELECT id, firstname, lastname, email, role, created_at
-     FROM users
-     ORDER BY created_at DESC'
-);
+try {
+    $stmt = $pdo->query(
+        'SELECT id, firstname, lastname, email, Role AS role, created_at
+         FROM Users
+         ORDER BY created_at DESC'
+    );
 
-echo json_encode(['success' => true, 'users' => $stmt->fetchAll()]);
+    echo json_encode(['success' => true, 'users' => $stmt->fetchAll()]);
+} catch (PDOException $e) {
+    http_response_code(500);
+    echo json_encode(['success' => false, 'errors' => ['Unable to load users.']]);
+}
