@@ -11,6 +11,9 @@ function loadPage(url) {
             if (typeof initUsersList === 'function') {
                 initUsersList();
             }
+            if (typeof initNewContactForm === 'function') {
+                initNewContactForm();
+            }
         })
         .catch(() => {
             content.innerHTML = '<p class="error">Unable to load this page.</p>';

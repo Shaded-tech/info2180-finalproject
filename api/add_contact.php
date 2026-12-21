@@ -1,9 +1,6 @@
 <?php
 session_start();
-require_once __DIR__ . '/../db.php';
-
-// TEMPORARY: remove once Person 1's login works
-//$_SESSION['user_id'] = 1;
+require_once __DIR__ . '/../config/db.php';
 
 header('Content-Type: application/json');
 
@@ -41,51 +38,51 @@ if (!in_array($title, $allowedTitles, true)) {
     $errors[] = 'Please select a valid title.';
 }
 
-// Names: letters, spaces, hyphens, apostrophes
-$namePattern = "/^[\p{L}][\p{L} '\-]{0,99}$/u";
+// Names: letters, spaces, hyphens, apostrophes (max 50 chars per schema)
+$namePattern = "/^[\p{L}][\p{L} '\-]{0,49}$/u";
 if (!preg_match($namePattern, $firstname)) {
-    $errors[] = 'First name is required and may only contain letters, spaces, hyphens and apostrophes.';
+    $errors[] = 'First name is required (max 50 characters) and may only contain letters, spaces, hyphens and apostrophes.';
 }
 if (!preg_match($namePattern, $lastname)) {
-    $errors[] = 'Last name is required and may only contain letters, spaces, hyphens and apostrophes.';
+    $errors[] = 'Last name is required (max 50 characters) and may only contain letters, spaces, hyphens and apostrophes.';
 }
 
-if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 255) {
-    $errors[] = 'Please enter a valid email address.';
+if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 100) {
+    $errors[] = 'Please enter a valid email address (max 100 characters).';
 }
 
 if (!preg_match('/^[0-9+()\-\s]{7,20}$/', $telephone)) {
-    $errors[] = 'Please enter a valid telephone number (7 to 20 digits, may include + ( ) - and spaces).';
+    $errors[] = 'Please enter a valid telephone number (7 to 20 characters, digits and + ( ) - spaces).';
 }
 
-if ($company === '' || strlen($company) > 255) {
-    $errors[] = 'Company is required (max 255 characters).';
+if ($company === '' || strlen($company) > 100) {
+    $errors[] = 'Company is required (max 100 characters).';
 }
 
 if (!in_array($type, $allowedTypes, true)) {
     $errors[] = 'Please select a valid contact type.';
 }
 
-// Assigned user must be a real user
-if (!ctype_digit($assigned_to)) {
-    $errors[] = 'Please select a user to assign this contact to.';
-} else {
-    $check = $pdo->prepare("SELECT id FROM users WHERE id = ?");
-    $check->execute([(int)$assigned_to]);
-    if (!$check->fetch()) {
-        $errors[] = 'The selected user does not exist.';
-    }
-}
-
-if (!empty($errors)) {
-    echo json_encode(['success' => false, 'errors' => $errors]);
-    exit;
-}
-
-// Insert
 try {
+    // Assigned user must be a real user
+    if (!ctype_digit($assigned_to)) {
+        $errors[] = 'Please select a user to assign this contact to.';
+    } else {
+        $check = $pdo->prepare("SELECT id FROM Users WHERE id = ?");
+        $check->execute([(int)$assigned_to]);
+        if (!$check->fetch()) {
+            $errors[] = 'The selected user does not exist.';
+        }
+    }
+
+    if (!empty($errors)) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'errors' => $errors]);
+        exit;
+    }
+
     $stmt = $pdo->prepare(
-        "INSERT INTO contacts
+        "INSERT INTO Contacts
             (title, firstname, lastname, email, telephone, company, type, assigned_to, created_by, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())"
     );
